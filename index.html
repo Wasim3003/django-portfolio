@@ -1221,6 +1221,230 @@ body.rec .mid a[href="#game"] {
           text-align: center;
         }
       }
+
+      /* ===== Liquid hero (fixed to the screen, the next section scrolls over it) ===== */
+      section#hero {
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        max-width: none;
+        margin: 0;
+        padding: 0;
+        height: 100vh;
+        height: var(--hero-h, 100svh); /* script sets --hero-h to the real visible height */
+        overflow: hidden;
+        pointer-events: none;
+        background: var(--hero-bg, var(--bg));
+        color: var(--hero-fg, var(--text));
+      }
+      .hero-spacer {
+        height: 100vh;
+        height: var(
+          --hero-h,
+          100svh
+        ); /* one screen of scrolling hands the page over to the next section */
+      }
+      .after-hero {
+        position: relative;
+        z-index: 1;
+        background: var(--bg);
+      }
+      html.hero-live .hero-spacer {
+        cursor: none; /* the small dot replaces the cursor over the hero */
+      }
+      #hero canvas {
+        position: absolute;
+        inset: 0;
+        display: block;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+      }
+      .lh-fallback {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: 50% 25%;
+      }
+      .liquid-hero.is-ready .lh-fallback {
+        display: none;
+      }
+      #hero::after {
+        content: ""; /* the bottom edge melts into the next section */
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 12vh;
+        background: linear-gradient(to bottom, transparent, var(--hero-bg, var(--bg)));
+        pointer-events: none;
+      }
+      /* Screen furniture: frame, readouts and the headline. Fades and moves up while scrolling. */
+      .lh-ui {
+        position: absolute;
+        inset: 0;
+        opacity: calc(1 - var(--p, 0) * 1.4);
+        transform: translateY(calc(var(--p, 0) * -60px));
+      }
+      .lh-frame {
+        position: absolute;
+        left: max(14px, env(safe-area-inset-left));
+        right: max(14px, env(safe-area-inset-right));
+        top: calc(var(--nav-h, 64px) + 10px);
+        bottom: max(14px, env(safe-area-inset-bottom));
+        border: 1px solid color-mix(in srgb, var(--hero-accent, var(--arc)) 35%, transparent);
+      }
+      .lh-corner {
+        position: absolute;
+        width: clamp(14px, 2.4vmin, 28px);
+        height: clamp(14px, 2.4vmin, 28px);
+        border: 0 solid var(--hero-accent, var(--arc));
+      }
+      .lh-corner.tl {
+        left: -1px;
+        top: -1px;
+        border-left-width: 2px;
+        border-top-width: 2px;
+      }
+      .lh-corner.tr {
+        right: -1px;
+        top: -1px;
+        border-right-width: 2px;
+        border-top-width: 2px;
+      }
+      .lh-corner.bl {
+        left: -1px;
+        bottom: -1px;
+        border-left-width: 2px;
+        border-bottom-width: 2px;
+      }
+      .lh-corner.br {
+        right: -1px;
+        bottom: -1px;
+        border-right-width: 2px;
+        border-bottom-width: 2px;
+      }
+      .lh-online,
+      .lh-power,
+      .lh-coords {
+        position: absolute;
+        margin: 0;
+        font:
+          600 clamp(0.68rem, 1.4vmin, 0.85rem) ui-monospace,
+          SFMono-Regular,
+          Menlo,
+          Consolas,
+          monospace;
+        letter-spacing: 0.12em;
+        color: var(--hero-accent, var(--arc));
+      }
+      .lh-online {
+        left: calc(max(14px, env(safe-area-inset-left)) + 14px);
+        top: calc(var(--nav-h, 64px) + 24px);
+      }
+      .lh-power {
+        right: calc(max(14px, env(safe-area-inset-right)) + 14px);
+        top: calc(var(--nav-h, 64px) + 24px);
+      }
+      .lh-coords {
+        right: calc(max(14px, env(safe-area-inset-right)) + 14px);
+        bottom: calc(max(14px, env(safe-area-inset-bottom)) + 14px);
+        color: var(--hero-muted, var(--mute));
+      }
+      .lh-text {
+        position: absolute;
+        left: max(18px, env(safe-area-inset-left));
+        bottom: max(clamp(28px, 7vh, 72px), env(safe-area-inset-bottom));
+        max-width: 92vw;
+        padding: clamp(10px, 2vw, 22px);
+      }
+      .lh-text::before {
+        content: ""; /* soft scrim so the headline stays readable over the picture */
+        position: absolute;
+        inset: -8% -14% -8% -8%;
+        background: radial-gradient(
+          ellipse at 25% 70%,
+          color-mix(in srgb, var(--hero-bg, var(--bg)) 90%, transparent),
+          transparent 72%
+        );
+      }
+      .lh-name,
+      .lh-tag {
+        position: relative;
+        margin: 0;
+        color: var(--hero-fg, var(--text));
+        text-transform: uppercase;
+        text-shadow:
+          0 2px 18px var(--hero-bg, var(--bg)),
+          0 0 2px var(--hero-bg, var(--bg));
+      }
+      .lh-name {
+        font:
+          italic 700 clamp(2.2rem, 9vw, 7.5rem) / 0.92 "Chakra Petch",
+          sans-serif;
+      }
+      .lh-tag {
+        margin-top: 0.7rem;
+        font:
+          italic 700 clamp(0.85rem, 1.8vw, 1.4rem) "Chakra Petch",
+          sans-serif;
+        letter-spacing: 0.16em;
+      }
+      .lh-dot {
+        --dot: clamp(8px, 1.4vmin, 16px);
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: var(--dot);
+        height: var(--dot);
+        margin: calc(var(--dot) / -2) 0 0 calc(var(--dot) / -2);
+        border-radius: 50%;
+        background: var(--hero-fg, var(--text));
+        mix-blend-mode: difference;
+        pointer-events: none;
+        opacity: 0;
+        transition: opacity 0.2s;
+      }
+      html.hero-live .lh-dot {
+        opacity: 1;
+      }
+      @media (pointer: coarse) {
+        .lh-dot {
+          display: none;
+        }
+      }
+      /* More contrast or forced colors: solid colors, thicker lines, no glow or blend effects. */
+      @media (prefers-contrast: more), (forced-colors: active) {
+        .lh-frame {
+          border-width: 2px;
+          border-color: var(--hero-fg, var(--text));
+        }
+        .lh-corner {
+          border-color: var(--hero-fg, var(--text));
+        }
+        .lh-text::before {
+          background: var(--hero-bg, var(--bg));
+          inset: 0;
+        }
+        .lh-name,
+        .lh-tag {
+          text-shadow: none;
+        }
+        .lh-online,
+        .lh-power,
+        .lh-coords {
+          color: var(--hero-fg, var(--text));
+        }
+        .lh-dot {
+          mix-blend-mode: normal;
+        }
+      }
+      body.rec .liquid-hero,
+      body.rec .hero-spacer {
+        display: none; /* Recruiter view: no effects */
+      }
     </style>
   </head>
   <body>
@@ -1324,411 +1548,473 @@ body.rec .mid a[href="#game"] {
       </button>
     </nav>
 
-    <section class="hero" id="top">
-      <div>
-        <div class="status" id="status" aria-live="polite"></div>
-        <h1>Wasim<span>Stark</span></h1>
-        <p class="tag">Engineer. Developer. Innovator.</p>
-        <p class="real">Mohammed Wasimullah Siddique, Python full-stack developer</p>
-        <p>
-          Software developer from Visakhapatnam. I turn ideas into working Django APIs, React apps
-          and AI features. 2025 ECE graduate, Andhra University.
+    <!-- Section: liquid hero (fixed to the screen; the next section scrolls up over it) -->
+    <span id="top"></span>
+    <section id="hero" class="liquid-hero" aria-label="Introduction">
+      <!-- Shown only if JavaScript, the canvas or the images fail -->
+      <img
+        class="lh-fallback"
+        src="assets/ironman-clean-960.webp"
+        alt="Iron Man suit"
+        width="960"
+        height="540"
+      />
+      <canvas
+        id="hero-canvas"
+        role="img"
+        aria-label="The words IRON MAN scrolling behind an Iron Man bust. Moving the cursor reveals a portrait of Wasim in sunglasses."
+      ></canvas>
+      <div class="lh-ui">
+        <div class="lh-frame" aria-hidden="true">
+          <i class="lh-corner tl"></i><i class="lh-corner tr"></i><i class="lh-corner bl"></i
+          ><i class="lh-corner br"></i>
+        </div>
+        <p class="lh-online" aria-hidden="true">&#9679; ONLINE</p>
+        <p class="lh-power" aria-hidden="true" hidden>POWER 100%</p>
+        <p class="lh-coords" aria-hidden="true" hidden>X ---- . Y ----</p>
+        <div class="lh-text">
+          <h1 class="lh-name">Wasim Stark</h1>
+          <p class="lh-tag">Engineer. Developer. Innovator.</p>
+        </div>
+      </div>
+      <span class="lh-dot" aria-hidden="true"></span>
+    </section>
+    <div id="hero-spacer" class="hero-spacer" aria-hidden="true"></div>
+
+    <div class="after-hero">
+      <!-- Section: intro (the first hero, now below the liquid hero) -->
+      <section class="hero" id="intro">
+        <div>
+          <div class="status" id="status" aria-live="polite"></div>
+          <h1>Wasim<span>Stark</span></h1>
+          <p class="tag">Engineer. Developer. Innovator.</p>
+          <p class="real">Mohammed Wasimullah Siddique, Python full-stack developer</p>
+          <p>
+            Software developer from Visakhapatnam. I turn ideas into working Django APIs, React apps
+            and AI features. 2025 ECE graduate, Andhra University.
+          </p>
+          <div class="btns">
+            <a class="btn solid" href="#projects">See my builds</a
+            ><a class="btn" href="#contact">Contact me</a
+            ><button class="btn" id="pwr" type="button">Power down reactor</button>
+          </div>
+        </div>
+        <div class="reactor" id="reactor" role="img" aria-label="3D arc reactor"></div>
+      </section>
+
+      <!-- Section: about -->
+
+      <section id="about">
+        <h2>About me</h2>
+        <p class="sub">A few lines about who I am.</p>
+        <div class="aboutwrap">
+          <div class="card about">
+            <p>
+              I finished my B.Tech in Electronics and Communication Engineering at Andhra University
+              in 2025, then moved into Python full-stack development. I enjoy the backend side most:
+              Django, REST APIs, caching with Redis and working with databases. I use React for the
+              interfaces.
+            </p>
+            <p>
+              I interned as a Python Full Stack Developer at RoboWaves, and I like adding AI
+              features to my apps with the Claude and Groq APIs. I want to keep growing as a
+              developer in a strong engineering team.
+            </p>
+          </div>
+          <div class="card sketch">
+            <svg viewBox="0 0 200 100" role="img" aria-label="Concept sketch of a flight suit">
+              <use href="#flyer" /></svg
+            ><span>Concept sketch</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section: timeline -->
+
+      <section id="timeline">
+        <h2>My timeline</h2>
+        <p class="sub">
+          My education, certifications and experience, newest first. Hover over a card to light it
+          up.
         </p>
-        <div class="btns">
-          <a class="btn solid" href="#projects">See my builds</a
-          ><a class="btn" href="#contact">Contact me</a
-          ><button class="btn" id="pwr" type="button">Power down reactor</button>
+        <ol class="tl">
+          <li tabindex="0">
+            <span class="when">Jun 2025</span>
+            <h3>Python Full Stack Development</h3>
+            <p class="org">QSpiders</p>
+            <ul>
+              <li>Built full-stack web apps with Python, Django and REST APIs.</li>
+              <li>Made frontend interfaces with HTML, CSS and JavaScript.</li>
+              <li>Worked with SQL databases for CRUD operations and data management.</li>
+            </ul>
+          </li>
+          <li tabindex="0">
+            <span class="when">Internship</span>
+            <h3>Python Full Stack Developer Intern</h3>
+            <p class="org">RoboWaves</p>
+            <ul>
+              <li>
+                Built full-stack web apps with Python and Django, which improved feature delivery.
+              </li>
+              <li>
+                Designed and integrated REST APIs for smooth frontend and backend communication.
+              </li>
+              <li>Debugged and optimized backend logic for better stability and performance.</li>
+              <li>Worked with cross-functional teams on scalable system features.</li>
+            </ul>
+          </li>
+          <li tabindex="0">
+            <span class="when">Oct 2021 to May 2025</span>
+            <h3>B.Tech, Electronics and Communication Engineering</h3>
+            <p class="org">Andhra University</p>
+            <ul>
+              <li>Graduated in 2025 and moved into Python full-stack development.</li>
+              <li>Merit scholarship, top 5% of a 200-student class.</li>
+            </ul>
+          </li>
+          <li tabindex="0">
+            <span class="when">Aug 2024</span>
+            <h3>Embedded C, IoT, AI and Cloud Computing</h3>
+            <p class="org">L&amp;T</p>
+            <ul>
+              <li>Wrote basic embedded programs in C for microcontroller-based systems.</li>
+              <li>
+                Learned IoT architecture, including sensors, devices and communication models.
+              </li>
+              <li>Gained exposure to AI fundamentals and cloud computing concepts.</li>
+            </ul>
+          </li>
+          <li tabindex="0">
+            <span class="when">Jul 2023</span>
+            <h3>Telecom Certification</h3>
+            <p class="org">BSNL</p>
+            <ul>
+              <li>
+                Studied telecom network architecture, including switching and transmission systems.
+              </li>
+              <li>Learned communication protocols and signal processing basics.</li>
+              <li>Explored real-world telecom infrastructure and network operations.</li>
+            </ul>
+          </li>
+          <li tabindex="0">
+            <span class="when">Jun 2019 to Apr 2021</span>
+            <h3>Intermediate (MPC)</h3>
+            <p class="org">Sri Chaitanya College</p>
+          </li>
+          <li tabindex="0">
+            <span class="when">Jan 2018 to Jan 2019</span>
+            <h3>Secondary School Education</h3>
+            <p class="org">Sri Chaitanya School</p>
+          </li>
+        </ol>
+      </section>
+
+      <!-- Section: systems -->
+
+      <section id="systems">
+        <h2>What I work with</h2>
+        <p class="sub">The tools I reach for most when I build things.</p>
+        <div class="grid">
+          <div class="bars" id="bars">
+            <div class="bar">Python and Django</div>
+            <div class="bar">Django REST Framework</div>
+            <div class="bar">React</div>
+            <div class="bar">PostgreSQL, MySQL, Redis</div>
+            <div class="bar">AI APIs (Claude, Groq, LLaMA3)</div>
+          </div>
+          <div class="card">
+            <h3>Credentials</h3>
+            <p>
+              Merit scholarship, top 5% of my cohort. Embedded C certification. BSNL Telecom
+              certification.
+            </p>
+            <div class="tags"><i>Embedded C</i><i>Telecom</i><i>ECE</i></div>
+          </div>
         </div>
-      </div>
-      <div class="reactor" id="reactor" role="img" aria-label="3D arc reactor"></div>
-    </section>
+      </section>
 
-    <!-- Section: about -->
+      <!-- Section: projects -->
 
-    <section id="about">
-      <h2>About me</h2>
-      <p class="sub">A few lines about who I am.</p>
-      <div class="aboutwrap">
-        <div class="card about">
-          <p>
-            I finished my B.Tech in Electronics and Communication Engineering at Andhra University
-            in 2025, then moved into Python full-stack development. I enjoy the backend side most:
-            Django, REST APIs, caching with Redis and working with databases. I use React for the
-            interfaces.
-          </p>
-          <p>
-            I interned as a Python Full Stack Developer at RoboWaves, and I like adding AI features
-            to my apps with the Claude and Groq APIs. I want to keep growing as a developer in a
-            strong engineering team.
-          </p>
+      <section id="projects" class="proj">
+        <h2>Projects</h2>
+        <p class="sub">Things I built while learning, with the stack I used for each.</p>
+        <div class="grid">
+          <div class="card">
+            <h3>Mark I // GitHub Searcher</h3>
+            <p>
+              Full stack app that searches GitHub through my own secure Django REST API, with Redis
+              caching.
+            </p>
+            <div class="tags">
+              <i>Python</i><i>Django REST Framework</i><i>Redis</i><i>React</i>
+            </div>
+            <details>
+              <summary>Case study</summary>
+              <dl>
+                <dt>Problem</dt>
+                <dd>Calling the GitHub API on every search repeats the same requests.</dd>
+                <dt>Built</dt>
+                <dd>
+                  A backend service that integrates the GitHub API and processes the structured
+                  JSON. Secure REST APIs with validation and error handling, plus a React front end.
+                </dd>
+                <dt>Result</dt>
+                <dd>
+                  Redis caching (TTL: 2 hours) reduces redundant API requests and improves response
+                  time.
+                </dd>
+              </dl>
+              <a class="cs" href="https://github.com/wasim3003">View code on GitHub</a>
+            </details>
+          </div>
+          <div class="card">
+            <h3>Mark II // Jarvis Voice Assistant</h3>
+            <p>A Python assistant that listens to voice commands and responds.</p>
+            <div class="tags"><i>Python</i><i>Speech recognition</i></div>
+            <details>
+              <summary>Case study</summary>
+              <dl>
+                <dt>Problem</dt>
+                <dd>Small tasks like playing media or opening apps take manual steps.</dd>
+                <dt>Built</dt>
+                <dd>
+                  A Python assistant using speech recognition and text-to-speech, with command
+                  parsing for automation.
+                </dd>
+                <dt>Result</dt>
+                <dd>Voice commands can play media and run basic system tasks.</dd>
+              </dl>
+              <a class="cs" href="https://github.com/wasim3003">View code on GitHub</a>
+            </details>
+          </div>
+          <div class="card">
+            <h3>Mark III // PrepMind AI</h3>
+            <p>
+              Exam prep with practice MCQs, a teach-me mode, doubt solving and progress tracking.
+            </p>
+            <div class="tags"><i>HTML</i><i>Claude API</i></div>
+            <details>
+              <summary>Case study</summary>
+              <dl>
+                <dt>Problem</dt>
+                <dd>
+                  Exam prep tools rarely combine practice, explanations and progress in one place.
+                </dd>
+                <dt>Built</dt>
+                <dd>
+                  An exam prep app with practice MCQs, a teach-me mode, doubt solving and progress
+                  tracking, powered by the Claude API.
+                </dd>
+                <dt>Result</dt>
+                <dd>One place to practise, learn and track progress.</dd>
+              </dl>
+              <a class="cs" href="https://github.com/wasim3003">View code on GitHub</a>
+            </details>
+          </div>
+          <div class="card">
+            <h3>Mark IV // ANTIGRAVITY</h3>
+            <p>Fitness tracker with an AI coach, a BMR calculator and an orbit-style interface.</p>
+            <div class="tags"><i>React</i><i>Anthropic API</i></div>
+            <details>
+              <summary>Case study</summary>
+              <dl>
+                <dt>Problem</dt>
+                <dd>Fitness trackers often feel like spreadsheets.</dd>
+                <dt>Built</dt>
+                <dd>
+                  A fitness tracker with an AI coach, a BMR calculator and an orbit-style interface,
+                  using React and the Anthropic API.
+                </dd>
+                <dt>Result</dt>
+                <dd>Tracking and coaching in one playful interface.</dd>
+              </dl>
+              <a class="cs" href="https://github.com/wasim3003">View code on GitHub</a>
+            </details>
+          </div>
+          <div class="card">
+            <h3>Mark V // AI Chatbot</h3>
+            <p>Chat app with a Django backend running LLaMA3-70B on Groq&rsquo;s free tier.</p>
+            <div class="tags"><i>Django REST</i><i>React</i><i>Groq</i></div>
+            <details>
+              <summary>Case study</summary>
+              <dl>
+                <dt>Problem</dt>
+                <dd>Running a large-model chatbot normally means paying for model hosting.</dd>
+                <dt>Built</dt>
+                <dd>
+                  A Django REST backend and React front end that call LLaMA3-70B through the Groq
+                  free tier.
+                </dd>
+                <dt>Result</dt>
+                <dd>A working chatbot built on the free tier.</dd>
+              </dl>
+              <a class="cs" href="https://github.com/wasim3003">View code on GitHub</a>
+            </details>
+          </div>
+          <div class="card">
+            <h3>Mark VI // Country Information Platform</h3>
+            <p>Explore countries on an interactive 3D globe.</p>
+            <div class="tags"><i>Django</i><i>Three.js</i></div>
+            <details>
+              <summary>Case study</summary>
+              <dl>
+                <dt>Problem</dt>
+                <dd>Country data is scattered and hard to explore.</dd>
+                <dt>Built</dt>
+                <dd>
+                  A Django app that uses external APIs to show real-time country data with search
+                  and filtering, plus a 3D globe.
+                </dd>
+                <dt>Result</dt>
+                <dd>Faster, more responsive browsing through optimized API calls.</dd>
+              </dl>
+              <a class="cs" href="https://github.com/wasim3003">View code on GitHub</a>
+            </details>
+          </div>
         </div>
-        <div class="card sketch">
-          <svg viewBox="0 0 200 100" role="img" aria-label="Concept sketch of a flight suit">
-            <use href="#flyer" /></svg
-          ><span>Concept sketch</span>
+      </section>
+
+      <!-- Section: github -->
+
+      <section id="github">
+        <h2>GitHub feed</h2>
+        <p class="sub">
+          My latest code, pulled live from github.com/wasim3003 when this site runs on my own
+          server.
+        </p>
+        <div class="grid" id="gh">
+          <div class="card">
+            <h3>Feed offline in this preview</h3>
+            <p>
+              The live numbers appear once the site is hosted with Django. Until then you can see
+              everything on GitHub.
+            </p>
+            <a class="cs" href="https://github.com/wasim3003">github.com/wasim3003</a>
+          </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- Section: timeline -->
+      <!-- Section: notes -->
 
-    <section id="timeline">
-      <h2>My timeline</h2>
-      <p class="sub">
-        My education, certifications and experience, newest first. Hover over a card to light it up.
-      </p>
-      <ol class="tl">
-        <li tabindex="0">
-          <span class="when">Jun 2025</span>
-          <h3>Python Full Stack Development</h3>
-          <p class="org">QSpiders</p>
-          <ul>
-            <li>Built full-stack web apps with Python, Django and REST APIs.</li>
-            <li>Made frontend interfaces with HTML, CSS and JavaScript.</li>
-            <li>Worked with SQL databases for CRUD operations and data management.</li>
-          </ul>
-        </li>
-        <li tabindex="0">
-          <span class="when">Internship</span>
-          <h3>Python Full Stack Developer Intern</h3>
-          <p class="org">RoboWaves</p>
-          <ul>
-            <li>
-              Built full-stack web apps with Python and Django, which improved feature delivery.
-            </li>
-            <li>
-              Designed and integrated REST APIs for smooth frontend and backend communication.
-            </li>
-            <li>Debugged and optimized backend logic for better stability and performance.</li>
-            <li>Worked with cross-functional teams on scalable system features.</li>
-          </ul>
-        </li>
-        <li tabindex="0">
-          <span class="when">Oct 2021 to May 2025</span>
-          <h3>B.Tech, Electronics and Communication Engineering</h3>
-          <p class="org">Andhra University</p>
-          <ul>
-            <li>Graduated in 2025 and moved into Python full-stack development.</li>
-            <li>Merit scholarship, top 5% of a 200-student class.</li>
-          </ul>
-        </li>
-        <li tabindex="0">
-          <span class="when">Aug 2024</span>
-          <h3>Embedded C, IoT, AI and Cloud Computing</h3>
-          <p class="org">L&amp;T</p>
-          <ul>
-            <li>Wrote basic embedded programs in C for microcontroller-based systems.</li>
-            <li>Learned IoT architecture, including sensors, devices and communication models.</li>
-            <li>Gained exposure to AI fundamentals and cloud computing concepts.</li>
-          </ul>
-        </li>
-        <li tabindex="0">
-          <span class="when">Jul 2023</span>
-          <h3>Telecom Certification</h3>
-          <p class="org">BSNL</p>
-          <ul>
-            <li>
-              Studied telecom network architecture, including switching and transmission systems.
-            </li>
-            <li>Learned communication protocols and signal processing basics.</li>
-            <li>Explored real-world telecom infrastructure and network operations.</li>
-          </ul>
-        </li>
-        <li tabindex="0">
-          <span class="when">Jun 2019 to Apr 2021</span>
-          <h3>Intermediate (MPC)</h3>
-          <p class="org">Sri Chaitanya College</p>
-        </li>
-        <li tabindex="0">
-          <span class="when">Jan 2018 to Jan 2019</span>
-          <h3>Secondary School Education</h3>
-          <p class="org">Sri Chaitanya School</p>
-        </li>
-      </ol>
-    </section>
-
-    <!-- Section: systems -->
-
-    <section id="systems">
-      <h2>What I work with</h2>
-      <p class="sub">The tools I reach for most when I build things.</p>
-      <div class="grid">
-        <div class="bars" id="bars">
-          <div class="bar">Python and Django</div>
-          <div class="bar">Django REST Framework</div>
-          <div class="bar">React</div>
-          <div class="bar">PostgreSQL, MySQL, Redis</div>
-          <div class="bar">AI APIs (Claude, Groq, LLaMA3)</div>
+      <section id="notes">
+        <h2>Lab notes</h2>
+        <p class="sub">Short write-ups of what I learned while building.</p>
+        <div class="grid">
+          <div class="card">
+            <h3>Note 01: Why Redis sits in front of the GitHub API</h3>
+            <p>
+              GitHub Searcher called the GitHub API for every search, so repeat searches wasted
+              time. I added Redis with a 2-hour TTL so repeat searches skip the network. Pick a
+              cache lifetime from how often the data really changes.
+            </p>
+          </div>
+          <div class="card">
+            <h3>Note 02: A chatbot on Groq&rsquo;s free tier</h3>
+            <p>
+              My chatbot uses a Django REST backend that calls LLaMA3-70B on Groq. Keeping the API
+              key on the server and validating input in the view kept the setup simple and safe.
+            </p>
+          </div>
+          <div class="card">
+            <h3>Note 03: Building this portfolio</h3>
+            <p>
+              A Three.js arc reactor, a Django view that emails contact messages, a small game and
+              an assistant that answers from my resume. Each piece was a chance to practise
+              something new.
+            </p>
+          </div>
         </div>
-        <div class="card">
-          <h3>Credentials</h3>
-          <p>
-            Merit scholarship, top 5% of my cohort. Embedded C certification. BSNL Telecom
-            certification.
-          </p>
-          <div class="tags"><i>Embedded C</i><i>Telecom</i><i>ECE</i></div>
-        </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- Section: projects -->
+      <!-- Section: game -->
 
-    <section id="projects" class="proj">
-      <h2>Projects</h2>
-      <p class="sub">Things I built while learning, with the stack I used for each.</p>
-      <div class="grid">
-        <div class="card">
-          <h3>Mark I // GitHub Searcher</h3>
-          <p>
-            Search GitHub users and repos through my own API, with Redis caching to cut repeat
-            calls.
-          </p>
-          <div class="tags"><i>Django REST</i><i>Redis</i><i>React</i></div>
-          <details>
-            <summary>Case study</summary>
-            <dl>
-              <dt>Problem</dt>
-              <dd>Calling the GitHub API on every search is slow and repeats the same requests.</dd>
-              <dt>Built</dt>
-              <dd>
-                A Django REST backend that calls the GitHub API, returns clean JSON and validates
-                input, with a React front end.
-              </dd>
-              <dt>Result</dt>
-              <dd>
-                Redis caching with a 2-hour TTL cuts repeated API calls and speeds up responses.
-              </dd>
-            </dl>
-            <a class="cs" href="https://github.com/wasim3003">View code on GitHub</a>
-          </details>
+      <section id="game">
+        <h2>Repulsor range</h2>
+        <p class="sub">
+          Tap or click the drones before they escape. You have 30 seconds. A miss costs 5 points,
+          and the small drones are worth double.
+        </p>
+        <div class="gbar">
+          <span>Score <b id="gscore">0</b></span
+          ><span>Time <b id="gtime">30</b></span
+          ><span>Best <b id="gbest">0</b></span
+          ><button class="btn solid" id="gs" type="button">Start</button>
         </div>
-        <div class="card">
-          <h3>Mark II // Jarvis Voice Assistant</h3>
-          <p>A Python assistant that listens to voice commands and responds.</p>
-          <div class="tags"><i>Python</i><i>Speech recognition</i></div>
-          <details>
-            <summary>Case study</summary>
-            <dl>
-              <dt>Problem</dt>
-              <dd>Small tasks like playing media or opening apps take manual steps.</dd>
-              <dt>Built</dt>
-              <dd>
-                A Python assistant using speech recognition and text-to-speech, with command parsing
-                for automation.
-              </dd>
-              <dt>Result</dt>
-              <dd>Voice commands can play media and run basic system tasks.</dd>
-            </dl>
-            <a class="cs" href="https://github.com/wasim3003">View code on GitHub</a>
-          </details>
-        </div>
-        <div class="card">
-          <h3>Mark III // PrepMind AI</h3>
-          <p>Exam prep with practice MCQs, a teach-me mode, doubt solving and progress tracking.</p>
-          <div class="tags"><i>HTML</i><i>Claude API</i></div>
-          <details>
-            <summary>Case study</summary>
-            <dl>
-              <dt>Problem</dt>
-              <dd>
-                Exam prep tools rarely combine practice, explanations and progress in one place.
-              </dd>
-              <dt>Built</dt>
-              <dd>
-                An exam prep app with practice MCQs, a teach-me mode, doubt solving and progress
-                tracking, powered by the Claude API.
-              </dd>
-              <dt>Result</dt>
-              <dd>One place to practise, learn and track progress.</dd>
-            </dl>
-            <a class="cs" href="https://github.com/wasim3003">View code on GitHub</a>
-          </details>
-        </div>
-        <div class="card">
-          <h3>Mark IV // ANTIGRAVITY</h3>
-          <p>Fitness tracker with an AI coach, a BMR calculator and an orbit-style interface.</p>
-          <div class="tags"><i>React</i><i>Anthropic API</i></div>
-          <details>
-            <summary>Case study</summary>
-            <dl>
-              <dt>Problem</dt>
-              <dd>Fitness trackers often feel like spreadsheets.</dd>
-              <dt>Built</dt>
-              <dd>
-                A fitness tracker with an AI coach, a BMR calculator and an orbit-style interface,
-                using React and the Anthropic API.
-              </dd>
-              <dt>Result</dt>
-              <dd>Tracking and coaching in one playful interface.</dd>
-            </dl>
-            <a class="cs" href="https://github.com/wasim3003">View code on GitHub</a>
-          </details>
-        </div>
-        <div class="card">
-          <h3>Mark V // AI Chatbot</h3>
-          <p>Chat app with a Django backend running LLaMA3-70B on Groq&rsquo;s free tier.</p>
-          <div class="tags"><i>Django REST</i><i>React</i><i>Groq</i></div>
-          <details>
-            <summary>Case study</summary>
-            <dl>
-              <dt>Problem</dt>
-              <dd>Running a large-model chatbot normally means paying for model hosting.</dd>
-              <dt>Built</dt>
-              <dd>
-                A Django REST backend and React front end that call LLaMA3-70B through the Groq free
-                tier.
-              </dd>
-              <dt>Result</dt>
-              <dd>A working chatbot built on the free tier.</dd>
-            </dl>
-            <a class="cs" href="https://github.com/wasim3003">View code on GitHub</a>
-          </details>
-        </div>
-        <div class="card">
-          <h3>Mark VI // Country Information Platform</h3>
-          <p>Explore countries on an interactive 3D globe.</p>
-          <div class="tags"><i>Django</i><i>Three.js</i></div>
-          <details>
-            <summary>Case study</summary>
-            <dl>
-              <dt>Problem</dt>
-              <dd>Country data is scattered and hard to explore.</dd>
-              <dt>Built</dt>
-              <dd>
-                A Django app that uses external APIs to show real-time country data with search and
-                filtering, plus a 3D globe.
-              </dd>
-              <dt>Result</dt>
-              <dd>Faster, more responsive browsing through optimized API calls.</dd>
-            </dl>
-            <a class="cs" href="https://github.com/wasim3003">View code on GitHub</a>
-          </details>
-        </div>
-      </div>
-    </section>
+        <canvas
+          id="gc"
+          width="960"
+          height="480"
+          role="img"
+          aria-label="Repulsor range game"
+        ></canvas>
+      </section>
 
-    <!-- Section: github -->
+      <!-- Section: contact -->
 
-    <section id="github">
-      <h2>GitHub feed</h2>
-      <p class="sub">
-        My latest code, pulled live from github.com/wasim3003 when this site runs on my own server.
-      </p>
-      <div class="grid" id="gh">
-        <div class="card">
-          <h3>Feed offline in this preview</h3>
-          <p>
-            The live numbers appear once the site is hosted with Django. Until then you can see
-            everything on GitHub.
-          </p>
-          <a class="cs" href="https://github.com/wasim3003">github.com/wasim3003</a>
+      <section id="contact">
+        <h2>Get in touch</h2>
+        <p class="sub">
+          Hiring, or have a project in mind? Email me and I will reply as soon as I can.
+        </p>
+        <div class="links">
+          <a class="btn solid" href="mailto:wasimroy272@gmail.com">wasimroy272@gmail.com</a>
+          <a class="btn" href="https://github.com/wasim3003">GitHub</a>
+          <a class="btn" href="https://www.linkedin.com/in/wasimullah-siddique-048ab7255"
+            >LinkedIn</a
+          >
         </div>
-      </div>
-    </section>
-
-    <!-- Section: notes -->
-
-    <section id="notes">
-      <h2>Lab notes</h2>
-      <p class="sub">Short write-ups of what I learned while building.</p>
-      <div class="grid">
-        <div class="card">
-          <h3>Note 01: Why Redis sits in front of the GitHub API</h3>
-          <p>
-            GitHub Searcher called the GitHub API for every search, so repeat searches wasted time.
-            I added Redis with a 2-hour TTL so repeat searches skip the network. Pick a cache
-            lifetime from how often the data really changes.
-          </p>
+        <div class="cwrap">
+          <form class="card form" id="cf" novalidate>
+            <h3>Send me a message</h3>
+            <label
+              >Your name<input name="name" required maxlength="80" autocomplete="name"
+            /></label>
+            <label
+              >Phone number<input
+                name="phone"
+                type="tel"
+                required
+                maxlength="20"
+                autocomplete="tel"
+                inputmode="tel"
+            /></label>
+            <label
+              >Purpose of contact<textarea
+                name="purpose"
+                required
+                maxlength="2000"
+                placeholder="Job offer, freelance project, a question..."
+              ></textarea>
+            </label>
+            <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
+            <button class="btn solid" type="submit">Send message</button>
+            <p id="fs" aria-live="polite"></p>
+          </form>
+          <svg class="radar" viewBox="0 0 200 200" aria-hidden="true">
+            <g fill="none" stroke="#6be6ff" stroke-opacity=".5">
+              <circle cx="100" cy="100" r="96" />
+              <circle cx="100" cy="100" r="64" />
+              <circle cx="100" cy="100" r="32" />
+              <path d="M100 4v192M4 100h192" />
+            </g>
+            <g class="sweep">
+              <path d="M100 100L100 4A96 96 0 0 1 150 17Z" fill="#6be6ff" fill-opacity=".25" />
+              <path d="M100 100V4" stroke="#6be6ff" stroke-width="2" />
+            </g>
+            <circle class="blip" cx="140" cy="70" r="4" fill="#f0b73a" />
+            <circle
+              class="blip"
+              cx="62"
+              cy="128"
+              r="4"
+              fill="#e0343a"
+              style="animation-delay: 1s"
+            />
+          </svg>
         </div>
-        <div class="card">
-          <h3>Note 02: A chatbot on Groq&rsquo;s free tier</h3>
-          <p>
-            My chatbot uses a Django REST backend that calls LLaMA3-70B on Groq. Keeping the API key
-            on the server and validating input in the view kept the setup simple and safe.
-          </p>
-        </div>
-        <div class="card">
-          <h3>Note 03: Building this portfolio</h3>
-          <p>
-            A Three.js arc reactor, a Django view that emails contact messages, a small game and an
-            assistant that answers from my resume. Each piece was a chance to practise something
-            new.
-          </p>
-        </div>
-      </div>
-    </section>
-
-    <!-- Section: game -->
-
-    <section id="game">
-      <h2>Repulsor range</h2>
-      <p class="sub">
-        Tap or click the drones before they escape. You have 30 seconds. A miss costs 5 points, and
-        the small drones are worth double.
-      </p>
-      <div class="gbar">
-        <span>Score <b id="gscore">0</b></span
-        ><span>Time <b id="gtime">30</b></span
-        ><span>Best <b id="gbest">0</b></span
-        ><button class="btn solid" id="gs" type="button">Start</button>
-      </div>
-      <canvas id="gc" width="960" height="480" role="img" aria-label="Repulsor range game"></canvas>
-    </section>
-
-    <!-- Section: contact -->
-
-    <section id="contact">
-      <h2>Get in touch</h2>
-      <p class="sub">
-        Hiring, or have a project in mind? Email me and I will reply as soon as I can.
-      </p>
-      <div class="links">
-        <a class="btn solid" href="mailto:wasimroy272@gmail.com">wasimroy272@gmail.com</a>
-        <a class="btn" href="https://github.com/wasim3003">GitHub</a>
-        <a class="btn" href="https://www.linkedin.com/in/wasimullah-siddique-048ab7255">LinkedIn</a>
-      </div>
-      <div class="cwrap">
-        <form class="card form" id="cf" novalidate>
-          <h3>Send me a message</h3>
-          <label>Your name<input name="name" required maxlength="80" autocomplete="name" /></label>
-          <label
-            >Phone number<input
-              name="phone"
-              type="tel"
-              required
-              maxlength="20"
-              autocomplete="tel"
-              inputmode="tel"
-          /></label>
-          <label
-            >Purpose of contact<textarea
-              name="purpose"
-              required
-              maxlength="2000"
-              placeholder="Job offer, freelance project, a question..."
-            ></textarea>
-          </label>
-          <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
-          <button class="btn solid" type="submit">Send message</button>
-          <p id="fs" aria-live="polite"></p>
-        </form>
-        <svg class="radar" viewBox="0 0 200 200" aria-hidden="true">
-          <g fill="none" stroke="#6be6ff" stroke-opacity=".5">
-            <circle cx="100" cy="100" r="96" />
-            <circle cx="100" cy="100" r="64" />
-            <circle cx="100" cy="100" r="32" />
-            <path d="M100 4v192M4 100h192" />
-          </g>
-          <g class="sweep">
-            <path d="M100 100L100 4A96 96 0 0 1 150 17Z" fill="#6be6ff" fill-opacity=".25" />
-            <path d="M100 100V4" stroke="#6be6ff" stroke-width="2" />
-          </g>
-          <circle class="blip" cx="140" cy="70" r="4" fill="#f0b73a" />
-          <circle class="blip" cx="62" cy="128" r="4" fill="#e0343a" style="animation-delay: 1s" />
-        </svg>
-      </div>
-    </section>
-    <footer>Made by Wasim</footer>
+      </section>
+      <footer>Made by Wasim</footer>
+    </div>
 
     <!-- Scripts: each block does one job, see the comment at the top of each -->
     <script>
@@ -2355,7 +2641,7 @@ body.rec .mid a[href="#game"] {
       /* Scroll effects: the power bar at the top and the sections sliding in as "ONLINE". */
       (function () {
         document.documentElement.classList.add("js");
-        var secs = document.querySelectorAll("section:not(.hero)");
+        var secs = document.querySelectorAll("section:not(.hero):not(.liquid-hero)");
         secs.forEach(function (x) {
           x.classList.add("rv");
         });
@@ -2484,7 +2770,9 @@ body.rec .mid a[href="#game"] {
               })
               .then(function (j) {
                 if (!j.ok) {
-                  var failure = new Error(j.error || "failed");
+                  var failure = new Error(
+                    (j.error || "failed") + (j.detail ? " (" + j.detail + ")" : ""),
+                  );
                   failure.fromServer = true;
                   throw failure;
                 }
@@ -2671,6 +2959,984 @@ body.rec .mid a[href="#game"] {
         addEventListener("resize", function () {
           if (innerWidth > 900) set(false);
         });
+      })();
+    </script>
+    <script>
+      /*
+  Liquid hero (Pass 1 + Pass 2).
+
+  The hero is fixed to the screen and the next section scrolls up over it.
+  Everything is drawn on ONE canvas that is exactly the size of the visible screen.
+  The 1920x1080 artwork is CROPPED to the screen ("cover"), never shrunk and never letterboxed.
+
+  Layers, bottom to top:
+    1. your site background (--bg)
+    2. giant red "IRON MAN" text, scrolling left to right
+    3. the Iron Man artwork (bust, or the poster after a click)
+    4. glows on the arc reactor and the helmet eyes
+    5. your portrait, shown only inside the liquid mask that follows the cursor
+
+  The liquid is drawn fresh every frame from the cursor path, so edges stay crisp (no blurry smear).
+  Effects live in small separate functions and each has a flag in FX, so you can switch it off.
+  Images are in assets/ (WebP, with a 960px version for phones).
+  The claude.ai preview embeds them in window.__ASSETS because it cannot load separate files.
+*/
+      (function () {
+        // ===== 1. Settings you can change =============================================================
+        var FX = {
+          reactorGlow: true, // arc reactor glow near the cursor
+          eyeGlow: true, // helmet eyes glow near the cursor
+          reactiveText: true, // text speeds up and waves with cursor speed
+          intro: true, // portrait sweeps away on load (skipped with reduced motion)
+          hud: true, // frame, corner brackets and the ONLINE readout
+          hudPower: false, // optional "POWER xx%" readout
+          hudCoords: true, // "X 0000 . Y 0000" cursor label (desktop only)
+          ripple: true, // click swaps the artwork with a liquid ripple
+          tilt: true, // phone tilt moves the reveal point
+          handoff: true, // scroll hand-off to the next section
+        };
+        var glowStrength = 1; // 0 = no glow, 1 = normal, 2 = strong
+        var trailLength = 450; // how long the liquid tail lasts, in milliseconds (smaller = shorter tail)
+        var textSpeed = 160; // pixels per second, left to right
+        var warpAmount = 56; // biggest wave height of the text (pixels at 1080px screen height)
+        var blobScale = 1; // 1 = normal blob size
+
+        // Artwork size and the points on it, as a share of the image (x, y). A new image only needs new numbers.
+        var IMAGE_W = 1920,
+          IMAGE_H = 1080;
+        var HEAD_TOP = 0.04; // top of the helmet, as a share of the image height
+        var HEAD_GAP = 14; // pixels of space kept between the nav bar and the top of the helmet
+        var POINTS = {
+          reactor: { x: 0.51, y: 0.8 },
+          eyeLeft: { x: 0.46, y: 0.31 },
+          eyeRight: { x: 0.56, y: 0.31 },
+        };
+        var FILES = { bust: "ironman-clean", portrait: "portrait", poster: "ironman-poster" };
+        var INTRO_MS = 2800;
+        var RIPPLE_MS = 900;
+        var BLOBS = 9;
+        var TEXT = "IRON MAN";
+
+        // Site motion language: ease-out curve (the same feel as the site's transitions).
+        function ease(t) {
+          return 1 - Math.pow(1 - Math.min(1, Math.max(0, t)), 3);
+        }
+        function clamp(x, lo, hi) {
+          return Math.min(hi, Math.max(lo, x));
+        }
+        function smoothstep(lo, hi, x) {
+          var t = clamp((x - lo) / (hi - lo), 0, 1);
+          return t * t * (3 - 2 * t);
+        }
+        function lerp(a, b, t) {
+          return a + (b - a) * t;
+        }
+
+        // ===== 2. Colors and theme =====================================================================
+        var theme = {
+          bg: "#101217",
+          fg: "#e8eaee",
+          muted: "#9aa3b2",
+          accent: "#6be6ff",
+          glow: "#a8f0ff",
+          red: "#d4202a",
+          textAlpha: 0.8,
+          isDark: true,
+        };
+
+        function parseColor(value) {
+          var m = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(String(value).trim());
+          if (m) {
+            var h = m[1].length === 3 ? m[1].replace(/./g, "$&$&") : m[1];
+            return [
+              parseInt(h.slice(0, 2), 16),
+              parseInt(h.slice(2, 4), 16),
+              parseInt(h.slice(4, 6), 16),
+            ];
+          }
+          var r = /rgba?\(\s*(\d+)[ ,]+(\d+)[ ,]+(\d+)/.exec(String(value));
+          return r ? [+r[1], +r[2], +r[3]] : null;
+        }
+        function toHex(rgb) {
+          return (
+            "#" +
+            rgb
+              .map(function (v) {
+                return ("0" + Math.round(clamp(v, 0, 255)).toString(16)).slice(-2);
+              })
+              .join("")
+          );
+        }
+        function mixColors(a, b, t) {
+          var x = parseColor(a),
+            y = parseColor(b);
+          if (!x || !y) return a;
+          return toHex([lerp(x[0], y[0], t), lerp(x[1], y[1], t), lerp(x[2], y[2], t)]);
+        }
+        function luminance(rgb) {
+          var c = rgb.map(function (v) {
+            v /= 255;
+            return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+          });
+          return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+        }
+        function contrast(a, b) {
+          var x = parseColor(a),
+            y = parseColor(b);
+          if (!x || !y) return 21;
+          var l1 = luminance(x),
+            l2 = luminance(y);
+          return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+        }
+        // If a color is too weak on the background (WCAG AA), push it toward black or white.
+        function ensureContrast(color, bg, minimum) {
+          if (contrast(color, bg) >= minimum) return color;
+          var target = luminance(parseColor(bg)) > 0.4 ? "#000000" : "#ffffff";
+          for (var t = 0.1; t <= 1; t += 0.1) {
+            var c = mixColors(color, target, t);
+            if (contrast(c, bg) >= minimum) return c;
+          }
+          return target;
+        }
+        function rgba(hex, alpha) {
+          var c = parseColor(hex) || [255, 255, 255];
+          return "rgba(" + c[0] + "," + c[1] + "," + c[2] + "," + alpha + ")";
+        }
+
+        function start() {
+          var hero = document.getElementById("hero");
+          var canvas = document.getElementById("hero-canvas");
+          var spacer = document.getElementById("hero-spacer");
+          if (!hero || !canvas) return;
+          var ctx = canvas.getContext("2d");
+          var root = document.documentElement;
+          var assets = window.__ASSETS; // only the claude.ai preview has this
+          var coarse = matchMedia("(pointer: coarse)").matches;
+          var reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+          var highContrast =
+            matchMedia("(prefers-contrast: more)").matches ||
+            matchMedia("(forced-colors: active)").matches;
+          var calm = reduceMotion || highContrast; // no pulses, warp or ripple animation
+          if (reduceMotion) {
+            trailLength = 160;
+            textSpeed = 25;
+          }
+          var dot = hero.querySelector(".lh-dot");
+          var coordsEl = hero.querySelector(".lh-coords");
+          var powerEl = hero.querySelector(".lh-power");
+          if (coordsEl && FX.hudCoords && !coarse) coordsEl.hidden = false;
+          if (powerEl && FX.hudPower) powerEl.hidden = false;
+
+          // ----- Theme: read your site's tokens, and react when they change ---------------------------
+          function readTheme() {
+            var cs = getComputedStyle(root);
+            function token(name, fallback) {
+              var v = cs.getPropertyValue(name).trim();
+              return parseColor(v) ? v : fallback;
+            }
+            theme.bg = token("--bg", theme.bg);
+            theme.isDark = luminance(parseColor(theme.bg)) < 0.45;
+            theme.fg = ensureContrast(token("--text", theme.fg), theme.bg, 4.5);
+            theme.muted = ensureContrast(token("--mute", theme.muted), theme.bg, 4.5);
+            theme.accent = ensureContrast(token("--arc", theme.accent), theme.bg, 4.5);
+            theme.glow = mixColors(theme.accent, "#ffffff", 0.35); // light tint of the accent
+            theme.red = theme.isDark ? "#d4202a" : "#c41e28"; // always an Iron Man red
+            theme.textAlpha = theme.isDark ? 0.8 : 0.62; // decorative, so not full strength
+            var s = hero.style;
+            s.setProperty("--hero-bg", theme.bg);
+            s.setProperty("--hero-fg", theme.fg);
+            s.setProperty("--hero-muted", theme.muted);
+            s.setProperty("--hero-accent", theme.accent);
+          }
+          readTheme();
+          if (window.MutationObserver) {
+            new MutationObserver(readTheme).observe(root, {
+              attributes: true,
+              attributeFilter: ["class", "data-theme", "style"],
+            });
+          }
+          var dark = matchMedia("(prefers-color-scheme: dark)");
+          if (dark.addEventListener) dark.addEventListener("change", readTheme);
+
+          // ----- Images ---------------------------------------------------------------------------------
+          var screenW = root.clientWidth;
+          var small = screenW <= 900; // phones and small tablets get the 960px images
+          function assetUrl(name, key) {
+            var k = key + (small ? "960" : "");
+            return assets && assets[k]
+              ? "data:image/webp;base64," + assets[k]
+              : "assets/" + name + (small ? "-960" : "") + ".webp";
+          }
+          function loadImage(src) {
+            return new Promise(function (resolve) {
+              var img = new Image();
+              img.onload = function () {
+                resolve(img);
+              };
+              img.onerror = function () {
+                resolve(null);
+              };
+              img.src = src;
+            });
+          }
+          var fontReady =
+            document.fonts && document.fonts.load
+              ? document.fonts.load('700 100px "Chakra Petch"').catch(function () {})
+              : Promise.resolve();
+          Promise.all([
+            loadImage(assetUrl(FILES.bust, "bust")),
+            loadImage(assetUrl(FILES.portrait, "portrait")),
+            loadImage(assetUrl(FILES.poster, "poster")), // optional
+            fontReady,
+          ]).then(function (r) {
+            if (!r[0] || !r[1]) return fail();
+            try {
+              run(r[0], r[1], r[2]);
+            } catch (error) {
+              console.error(error);
+              fail();
+            }
+          });
+          function fail() {
+            hero.classList.remove("is-ready");
+            hero.classList.add("is-failed");
+          }
+
+          // An art item keeps the picture plus a version with the dark background removed (if it has no alpha).
+          function makeArt(img) {
+            var probe = document.createElement("canvas");
+            probe.width = 64;
+            probe.height = 36;
+            var p = probe.getContext("2d");
+            p.drawImage(img, 0, 0, 64, 36);
+            var d = p.getImageData(0, 0, 64, 36).data,
+              alpha = false;
+            for (var i = 3; i < d.length; i += 4)
+              if (d[i] < 250) {
+                alpha = true;
+                break;
+              }
+            return { img: img, hasAlpha: alpha, keyed: null };
+          }
+          var warned = false;
+          // Dark theme + no alpha: key out near-black pixels. Light theme + no alpha: never (it would punch holes).
+          function pick(item) {
+            if (item.hasAlpha) return item.img;
+            if (theme.isDark) {
+              if (!item.keyed) {
+                var c = document.createElement("canvas");
+                c.width = item.img.width;
+                c.height = item.img.height;
+                var x = c.getContext("2d");
+                x.drawImage(item.img, 0, 0);
+                var data = x.getImageData(0, 0, c.width, c.height),
+                  px = data.data;
+                for (var i = 0; i < px.length; i += 4)
+                  px[i + 3] = smoothstep(8, 30, Math.max(px[i], px[i + 1], px[i + 2])) * 255;
+                x.putImageData(data, 0, 0);
+                item.keyed = c;
+              }
+              return item.keyed;
+            }
+            if (!warned) {
+              warned = true;
+              console.warn(
+                "Liquid hero: the artwork has no transparent cutout, so it is shown as is on the light theme.",
+              );
+            }
+            return item.img;
+          }
+
+          function run(bustImg, portraitImg, posterImg) {
+            var art = [makeArt(bustImg), posterImg ? makeArt(posterImg) : null];
+            var portrait = makeArt(portraitImg);
+
+            // ----- Screen size and the cover crop -------------------------------------------------------
+            var W = 0,
+              H = 0,
+              dpr = 1,
+              dprCap = 2,
+              maskDiv = 2,
+              blobCount = BLOBS,
+              cov = null,
+              covBg = null;
+            var layer = document.createElement("canvas"),
+              lctx = layer.getContext("2d");
+            var soft, sctx, mask, mctx, MW, MH;
+            var curve = new Uint8ClampedArray(256);
+            for (var a = 0; a < 256; a++) curve[a] = smoothstep(0.45, 0.51, a / 255) * 255;
+            var layerScale = 1,
+              unit = 1,
+              textSize = 100,
+              textUnit = 1,
+              charX = [],
+              textFont = "";
+
+            function resize() {
+              W = root.clientWidth;
+              H = window.innerHeight;
+              dpr = Math.min(window.devicePixelRatio || 1, dprCap);
+              canvas.width = Math.round(W * dpr);
+              canvas.height = Math.round(H * dpr);
+              root.style.setProperty("--hero-h", H + "px");
+              var navEl = document.querySelector("nav.top");
+              hero.style.setProperty("--nav-h", (navEl ? navEl.offsetHeight : 64) + "px");
+              // cover: scale = max(W/1920, H/1080), the overflow is cropped
+              var s = Math.max(W / IMAGE_W, H / IMAGE_H),
+                navH = navEl ? navEl.offsetHeight : 64;
+              var dh = IMAGE_H * s;
+              covBg = { s: s, w: IMAGE_W * s, h: dh, x: (W - IMAGE_W * s) / 2, y: (H - dh) / 2 }; // centered (the full-frame poster)
+              // The suit and the portrait sit lower so the top of the helmet clears the nav bar.
+              // Only empty space above the helmet is cropped; the extra crop happens at the bottom.
+              cov = {
+                s: s,
+                w: IMAGE_W * s,
+                h: dh,
+                x: covBg.x,
+                y: Math.max(covBg.y, navH + HEAD_GAP - HEAD_TOP * dh),
+              };
+              unit = Math.min(W, H);
+              layerScale = Math.min(dpr, 3000 / W);
+              layer.width = Math.max(2, Math.round(W * layerScale));
+              layer.height = Math.max(2, Math.round(H * layerScale));
+              MW = Math.ceil(W / maskDiv);
+              MH = Math.ceil(H / maskDiv);
+              soft = document.createElement("canvas");
+              soft.width = MW;
+              soft.height = MH;
+              sctx = soft.getContext("2d", { willReadFrequently: true });
+              mask = document.createElement("canvas");
+              mask.width = MW;
+              mask.height = MH;
+              mctx = mask.getContext("2d");
+              // text metrics (size comes from the real screen height)
+              textSize = H * 0.42;
+              textFont = "700 " + textSize + 'px "Chakra Petch", Impact, "Arial Black", sans-serif';
+              ctx.font = textFont;
+              charX = [];
+              var x = 0;
+              for (var i = 0; i < TEXT.length; i++) {
+                charX.push(x);
+                x += ctx.measureText(TEXT[i]).width;
+              }
+              textUnit = x + textSize * 0.3;
+              needsPaint = true;
+            }
+            var needsPaint = true;
+            function toScreen(pt) {
+              return { x: cov.x + pt.x * cov.w, y: cov.y + pt.y * cov.h };
+            }
+
+            // ----- Pointer, tilt, scroll ------------------------------------------------------------------
+            var pointer = { x: -1, y: -1, inside: false, touching: false };
+            var blobs = [];
+            for (var b = 0; b < BLOBS; b++) blobs.push({ x: 0, y: 0 });
+            var FOLLOW = [];
+            for (var f = 0; f < BLOBS; f++) FOLLOW.push(0.34 - (0.28 * f) / (BLOBS - 1));
+            var presence = 0,
+              speedBonus = 0,
+              quietFrames = 999,
+              cursorSpeed = 0,
+              speedTarget = 0,
+              trailPts = [];
+            var lastMoveAt = 0,
+              lastMove = null,
+              scrollP = 0,
+              textOffset = 0,
+              textSpeedNow = textSpeed,
+              warpNow = 0;
+            var reactProx = 0,
+              eyeProx = 0,
+              downAt = null,
+              lastCoords = "";
+            var tilt = { has: false, g0: null, b0: null, x: 0, y: 0 };
+
+            function inHeroZone() {
+              return scrollP < 0.5;
+            }
+            function moveTo(event) {
+              var now = performance.now();
+              if (!pointer.inside) {
+                for (var i = 0; i < BLOBS; i++) {
+                  blobs[i].x = event.clientX;
+                  blobs[i].y = event.clientY;
+                }
+              }
+              if (lastMove) {
+                var dt = Math.max(1, now - lastMoveAt) / 1000;
+                speedTarget = Math.max(
+                  speedTarget,
+                  Math.hypot(event.clientX - lastMove.x, event.clientY - lastMove.y) / dt,
+                );
+              }
+              lastMove = { x: event.clientX, y: event.clientY };
+              lastMoveAt = now;
+              pointer.x = event.clientX;
+              pointer.y = event.clientY;
+              pointer.inside = true;
+              pointer.touching = event.pointerType === "touch";
+              if (dot && !pointer.touching)
+                dot.style.transform =
+                  "translate3d(" + event.clientX + "px," + event.clientY + "px,0)";
+            }
+            function leave() {
+              pointer.inside = false;
+              pointer.touching = false;
+              lastMove = null;
+            }
+            window.addEventListener("pointermove", moveTo, { passive: true });
+            window.addEventListener(
+              "pointerdown",
+              function (e) {
+                moveTo(e);
+                downAt = { x: e.clientX, y: e.clientY };
+              },
+              { passive: true },
+            );
+            window.addEventListener(
+              "pointerup",
+              function (e) {
+                if (e.pointerType === "touch") leave();
+              },
+              { passive: true },
+            );
+            window.addEventListener("pointercancel", leave, { passive: true });
+            document.addEventListener("pointerout", function (e) {
+              if (!e.relatedTarget) leave();
+            });
+            window.addEventListener("resize", resize);
+            window.addEventListener("orientationchange", function () {
+              setTimeout(resize, 150);
+            });
+
+            // Phone tilt (FX.tilt): gamma and beta move the reveal point while nobody is touching the screen.
+            function listenTilt() {
+              window.addEventListener(
+                "deviceorientation",
+                function (e) {
+                  if (e.gamma == null || e.beta == null) return;
+                  if (tilt.g0 === null) {
+                    tilt.g0 = e.gamma;
+                    tilt.b0 = e.beta;
+                  }
+                  tilt.has = true;
+                  tilt.x = clamp(0.5 + (e.gamma - tilt.g0) / 40, 0, 1);
+                  tilt.y = clamp(0.5 + (e.beta - tilt.b0) / 40, 0, 1);
+                },
+                { passive: true },
+              );
+            }
+            function setupTilt() {
+              if (!FX.tilt || !coarse || typeof DeviceOrientationEvent === "undefined") return;
+              if (typeof DeviceOrientationEvent.requestPermission === "function") {
+                // iOS asks on the first tap
+                window.addEventListener("pointerdown", function ask() {
+                  window.removeEventListener("pointerdown", ask);
+                  DeviceOrientationEvent.requestPermission()
+                    .then(function (s) {
+                      if (s === "granted") listenTilt();
+                    })
+                    .catch(function () {});
+                });
+              } else listenTilt();
+            }
+            setupTilt();
+
+            // ----- Click ripple: a wobbly liquid edge swaps the artwork -------------------------------
+            var artNow = 0,
+              ripple = null;
+            window.addEventListener("click", function (event) {
+              if (
+                !FX.ripple ||
+                !art[1] ||
+                ripple ||
+                !inHeroZone() ||
+                document.body.classList.contains("rec")
+              )
+                return;
+              if (
+                event.target.closest &&
+                event.target.closest(
+                  "a, button, input, textarea, select, summary, label, [role=button]",
+                )
+              )
+                return;
+              if (downAt && Math.hypot(event.clientX - downAt.x, event.clientY - downAt.y) > 12)
+                return; // a drag, not a click
+              var farthest = Math.hypot(
+                Math.max(event.clientX, W - event.clientX),
+                Math.max(event.clientY, H - event.clientY),
+              );
+              ripple = {
+                x: event.clientX,
+                y: event.clientY,
+                t0: performance.now(),
+                to: artNow ? 0 : 1,
+                max: farthest * 1.15,
+              };
+            });
+            function wobblyPath(c, x, y, radius, t) {
+              c.beginPath();
+              for (var i = 0; i <= 72; i++) {
+                var ang = (i / 72) * Math.PI * 2;
+                var r =
+                  radius *
+                  (1 +
+                    0.035 * Math.sin(ang * 5 + t * 0.008) +
+                    0.02 * Math.sin(ang * 9 - t * 0.011));
+                var px = x + Math.cos(ang) * r,
+                  py = y + Math.sin(ang) * r;
+                if (i === 0) c.moveTo(px, py);
+                else c.lineTo(px, py);
+              }
+              c.closePath();
+            }
+
+            // ----- Drawing helpers -----------------------------------------------------------------------
+            function drawText(c, boost, now) {
+              c.font = textFont;
+              c.textBaseline = "middle";
+              c.fillStyle = boost > 0.02 ? mixColors(theme.red, "#ff5a62", boost * 0.5) : theme.red;
+              c.globalAlpha = clamp(theme.textAlpha + boost * 0.18, 0, 1);
+              if (boost > 0.03 && !highContrast) {
+                c.shadowColor = rgba(theme.glow, 0.7 * glowStrength);
+                c.shadowBlur = boost * 38 * dpr * glowStrength;
+              }
+              var amp = warpNow,
+                wave = (H / 1080) * 0,
+                phase = now * 0.003;
+              var shift = FX.handoff ? ease(scrollP) * W * 1.25 : 0; // text slides out to the right on scroll
+              for (var x0 = ((textOffset + shift) % textUnit) - textUnit; x0 < W; x0 += textUnit) {
+                if (amp < 0.5) {
+                  c.fillText(TEXT, x0, H / 2);
+                  continue;
+                }
+                for (var i = 0; i < TEXT.length; i++) {
+                  // vertical sine-wave warp, letter by letter
+                  var x = x0 + charX[i];
+                  if (x > W + textSize || x < -textSize) continue;
+                  c.fillText(TEXT[i], x, H / 2 + amp * Math.sin(x / (unit * 0.32) + phase));
+                }
+              }
+              c.shadowBlur = 0;
+              c.globalAlpha = 1;
+            }
+            function drawCover(c, source, t) {
+              t = t || cov;
+              c.drawImage(source, t.x, t.y, t.w, t.h);
+            }
+            function drawArt(c, index) {
+              var item = art[index];
+              if (!item) return;
+              c.save();
+              if (!theme.isDark) {
+                // light theme: soft contact shadow and a touch of contrast so it is not pasted on
+                c.shadowColor = "rgba(0,0,0,0.28)";
+                c.shadowBlur = 40 * (H / 1080) * dpr;
+                c.shadowOffsetY = 18 * (H / 1080) * dpr;
+                if ("filter" in c) c.filter = "brightness(1.04) contrast(1.06)";
+              }
+              drawCover(c, pick(item), index === 1 ? covBg : cov);
+              c.restore();
+            }
+            function drawScene(c, index, boost, now) {
+              c.fillStyle = theme.bg;
+              c.fillRect(0, 0, W, H);
+              drawText(c, boost, now);
+              drawArt(c, index);
+            }
+            function glowDisc(c, x, y, radius, alpha) {
+              if (alpha < 0.01) return;
+              var g = c.createRadialGradient(x, y, 0, x, y, radius);
+              g.addColorStop(0, rgba(theme.glow, alpha));
+              g.addColorStop(0.45, rgba(theme.accent, alpha * 0.4));
+              g.addColorStop(1, rgba(theme.accent, 0));
+              c.fillStyle = g;
+              c.beginPath();
+              c.arc(x, y, radius, 0, Math.PI * 2);
+              c.fill();
+            }
+            // FX: arc reactor glow and helmet eyes (only on the bust, whose points they are)
+            function drawGlows(c, now) {
+              if (highContrast || glowStrength <= 0 || artNow !== 0 || ripple) return;
+              c.save();
+              c.globalCompositeOperation = theme.isDark ? "lighter" : "source-over"; // additive only on dark themes
+              var k = glowStrength * (theme.isDark ? 1 : 0.55);
+              if (FX.reactorGlow) {
+                var r = toScreen(POINTS.reactor),
+                  pulse = calm ? 1 : 0.75 + 0.25 * Math.sin(now * 0.006);
+                glowDisc(c, r.x, r.y, cov.w * 0.13, 0.85 * k * reactProx * pulse);
+              }
+              if (FX.eyeGlow) {
+                var el = toScreen(POINTS.eyeLeft),
+                  er = toScreen(POINTS.eyeRight);
+                glowDisc(c, el.x, el.y, cov.w * 0.04, 0.95 * k * eyeProx);
+                glowDisc(c, er.x, er.y, cov.w * 0.04, 0.95 * k * eyeProx);
+              }
+              c.restore();
+            }
+            var box = { x0: 0, y0: 0, x1: 0, y1: 0 }; // the part of the mask that has something drawn in it
+            function resetBox() {
+              box.x0 = MW;
+              box.y0 = MH;
+              box.x1 = 0;
+              box.y1 = 0;
+            }
+            // One pre-drawn soft blob (alpha 1, 0.85 at 55%, 0) that is stamped many times: much cheaper than new gradients.
+            var sprite = document.createElement("canvas");
+            sprite.width = sprite.height = 128;
+            (function () {
+              var g = sprite.getContext("2d"),
+                grad = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+              grad.addColorStop(0, "rgba(255,255,255,1)");
+              grad.addColorStop(0.55, "rgba(255,255,255,0.85)");
+              grad.addColorStop(1, "rgba(255,255,255,0)");
+              g.fillStyle = grad;
+              g.fillRect(0, 0, 128, 128);
+            })();
+            function softGlow(x, y, radius) {
+              // adds one blob to the liquid mask
+              if (radius < 1) return;
+              box.x0 = Math.min(box.x0, x - radius);
+              box.y0 = Math.min(box.y0, y - radius);
+              box.x1 = Math.max(box.x1, x + radius);
+              box.y1 = Math.max(box.y1, y + radius);
+              sctx.drawImage(sprite, x - radius, y - radius, radius * 2, radius * 2);
+            }
+            function sharpen() {
+              // threshold the soft glows into crisp but smooth, gooey blob edges
+              mctx.clearRect(0, 0, MW, MH);
+              var x0 = clamp(Math.floor(box.x0) - 1, 0, MW),
+                y0 = clamp(Math.floor(box.y0) - 1, 0, MH);
+              var x1 = clamp(Math.ceil(box.x1) + 1, 0, MW),
+                y1 = clamp(Math.ceil(box.y1) + 1, 0, MH);
+              if (x1 - x0 < 1 || y1 - y0 < 1) return;
+              var image = sctx.getImageData(x0, y0, x1 - x0, y1 - y0),
+                d = image.data; // only the drawn area is processed
+              for (var p = 0; p < d.length; p += 4) {
+                d[p] = d[p + 1] = d[p + 2] = 255;
+                d[p + 3] = curve[d[p + 3]];
+              }
+              mctx.putImageData(image, x0, y0);
+            }
+            function presenceTail() {
+              return 1;
+            }
+            // Adds points along the path since the last frame (even when the cursor jumps far), so the tail has no gaps.
+            function addTrail(x, y, now, spacing) {
+              var last = trailPts[trailPts.length - 1];
+              if (!last) {
+                trailPts.push({ x: x, y: y, t: now });
+                return;
+              }
+              var dx = x - last.x,
+                dy = y - last.y,
+                dist = Math.hypot(dx, dy);
+              if (dist < spacing) return;
+              var fromT = last.t,
+                fromX = last.x,
+                fromY = last.y;
+              for (var d = spacing; d <= dist; d += spacing) {
+                var f = d / dist;
+                trailPts.push({ x: fromX + dx * f, y: fromY + dy * f, t: lerp(fromT, now, f) });
+              }
+            }
+            // FX intro: the portrait covers the screen, then a wavy liquid edge sweeps left to right.
+            function drawIntroMask(progress, now) {
+              sctx.clearRect(0, 0, MW, MH);
+              resetBox();
+              box.x0 = 0;
+              box.y0 = 0;
+              box.x1 = MW;
+              box.y1 = MH;
+              var margin = unit * 0.3,
+                edge = (ease(progress) * (W + 2 * margin) - margin) / maskDiv;
+              sctx.fillStyle = "#fff";
+              sctx.fillRect(edge, 0, MW - edge + 2, MH);
+              var r = Math.max(unit * 0.09, 40) / maskDiv,
+                step = r * 0.7;
+              for (var y = -step; y < MH + step; y += step) {
+                var x =
+                  edge +
+                  Math.sin(y * 0.18 + now * 0.005) * r * 0.9 +
+                  Math.sin(y * 0.5 + now * 0.003) * r * 0.3;
+                softGlow(x, y, r * 1.7);
+              }
+              sharpen();
+            }
+
+            // ----- HUD (readouts are plain HTML; here we only update the text) ------------------------
+            function updateHud() {
+              if (coordsEl && !coordsEl.hidden) {
+                var text =
+                  pointer.x < 0
+                    ? "X ---- . Y ----"
+                    : "X " +
+                      ("000" + Math.round(pointer.x)).slice(-4) +
+                      " . Y " +
+                      ("000" + Math.round(pointer.y)).slice(-4);
+                if (text !== lastCoords) {
+                  coordsEl.textContent = text;
+                  lastCoords = text;
+                }
+              }
+              if (powerEl && !powerEl.hidden)
+                powerEl.textContent =
+                  "POWER " + Math.round(55 + 45 * Math.max(reactProx, presence)) + "%";
+            }
+
+            // ----- Visibility, performance ----------------------------------------------------------------
+            var onScreen = true;
+            if (window.IntersectionObserver && spacer) {
+              new IntersectionObserver(function (entries) {
+                onScreen = entries[0].isIntersecting;
+              }).observe(spacer);
+            }
+            var frames = 0,
+              frameAvg = 16.7,
+              degraded = false,
+              last = 0,
+              introStart = null;
+            var introActive = FX.intro && !reduceMotion;
+            resize();
+            blobs.forEach(function (bl) {
+              bl.x = W / 2;
+              bl.y = H / 2;
+            });
+            hero.classList.add("is-ready");
+            hero.classList.toggle("is-light", !theme.isDark);
+
+            function frame(now) {
+              requestAnimationFrame(frame);
+              var dt = Math.min((now - last) / 1000, 0.05);
+              if (last && now - last < 250) {
+                // measure the real frame time
+                frameAvg += (now - last - frameAvg) * 0.05;
+                frames++;
+                if (!degraded && frames > 90 && frameAvg > 20) {
+                  // too slow: smaller mask, fewer blobs, lower DPR
+                  degraded = true;
+                  maskDiv = 4;
+                  blobCount = 6;
+                  dprCap = 1.5;
+                  resize();
+                }
+              }
+              last = now;
+              if (document.hidden || !onScreen || document.body.classList.contains("rec")) return;
+
+              // Scroll hand-off: p goes 0 to 1 over one screen of scrolling.
+              scrollP = FX.handoff ? clamp((window.scrollY || 0) / H, 0, 1) : 0;
+              hero.style.setProperty("--p", scrollP.toFixed(3));
+              root.classList.toggle("hero-live", !coarse && scrollP < 0.5);
+              if (scrollP >= 1) {
+                canvas.style.visibility = "hidden";
+                return;
+              } // fully scrolled past: stop drawing
+              canvas.style.visibility = "visible";
+              canvas.style.opacity = String(1 - smoothstep(0.55, 1, scrollP));
+
+              // Cursor distance to the reactor and the eyes (through the same cover transform).
+              var px = pointer.x,
+                py = pointer.y;
+              if (!pointer.inside && tilt.has && !pointer.touching) {
+                px = tilt.x * W;
+                py = tilt.y * H;
+              }
+              var hasAim = pointer.inside || tilt.has;
+              var rp = toScreen(POINTS.reactor),
+                el = toScreen(POINTS.eyeLeft),
+                er = toScreen(POINTS.eyeRight);
+              var dReactor = hasAim ? Math.hypot(px - rp.x, py - rp.y) : 1e9;
+              var dEye = hasAim
+                ? Math.min(Math.hypot(px - el.x, py - el.y), Math.hypot(px - er.x, py - er.y))
+                : 1e9;
+              var tReactor = Math.pow(1 - clamp(dReactor / (unit * 0.45), 0, 1), 2);
+              var tEye = Math.pow(1 - clamp(dEye / (unit * 0.3), 0, 1), 2);
+              reactProx += (tReactor - reactProx) * Math.min(1, dt * 8);
+              eyeProx += (tEye - eyeProx) * Math.min(1, dt * 8);
+
+              // Reactive text: faster and wavier when the cursor moves fast (eased).
+              speedTarget *= 0.9;
+              cursorSpeed += (speedTarget - cursorSpeed) * 0.2;
+              var wantSpeed = textSpeed,
+                wantWarp = 0;
+              if (FX.reactiveText && !calm) {
+                wantSpeed = textSpeed + Math.min(900, cursorSpeed * 0.9);
+                wantWarp = warpAmount * (H / 1080) * Math.min(1, cursorSpeed / 1400);
+              }
+              textSpeedNow += (wantSpeed - textSpeedNow) * Math.min(1, dt * 5);
+              warpNow += (wantWarp - warpNow) * Math.min(1, dt * 5);
+              textOffset += textSpeedNow * dt;
+
+              // Liquid blobs chase the aim point, each at its own speed.
+              var aimX = px,
+                aimY = py,
+                aiming = hasAim && (pointer.inside || tilt.has);
+              if (introActive) aiming = false;
+              var headX = blobs[0].x,
+                headY = blobs[0].y;
+              if (aiming)
+                for (var i = 0; i < BLOBS; i++) {
+                  var k = 1 - Math.pow(1 - FOLLOW[i], dt * 60);
+                  blobs[i].x += (aimX - blobs[i].x) * k;
+                  blobs[i].y += (aimY - blobs[i].y) * k;
+                }
+              var baseR = clamp(unit * 0.07, 42, 90) * blobScale;
+              var perFrame =
+                dt > 0 ? Math.hypot(blobs[0].x - headX, blobs[0].y - headY) / (dt * 60) : 0;
+              speedBonus += (Math.min(baseR * 0.8, perFrame * 1.1) - speedBonus) * 0.15;
+              presence += ((aiming ? 1 : 0) - presence) * Math.min(1, dt * 10);
+              var showing = presence > 0.01;
+              quietFrames = showing ? 0 : quietFrames + 1;
+
+              // Ripple progress.
+              var rt = 0,
+                rippling = false;
+              if (ripple) {
+                rt = clamp((now - ripple.t0) / (calm ? 400 : RIPPLE_MS), 0, 1);
+                rippling = true;
+                if (rt >= 1) {
+                  artNow = ripple.to;
+                  ripple = null;
+                  rippling = false;
+                  rt = 0;
+                }
+              }
+
+              // The mask: intro sweep, or the cursor's liquid trail.
+              var maskActive = false;
+              if (introActive) {
+                if (introStart === null) introStart = now;
+                var ip = (now - introStart) / INTRO_MS;
+                if (ip >= 1) {
+                  introActive = false;
+                  sctx.clearRect(0, 0, MW, MH);
+                  presence = 0;
+                  quietFrames = 999;
+                  trailPts.length = 0;
+                } else {
+                  drawIntroMask(ip, now);
+                  maskActive = true;
+                }
+              }
+              // Liquid trail: remember recent positions of the head and draw them smaller and smaller with age.
+              // Every frame is drawn fresh (no fading smear), so the edges stay crisp and smooth.
+              if (showing && aiming) addTrail(blobs[0].x, blobs[0].y, now, baseR * 0.07);
+              while (
+                trailPts.length &&
+                (now - trailPts[0].t > trailLength || trailPts.length > 160)
+              )
+                trailPts.shift();
+              if (!maskActive && (showing || trailPts.length || rippling)) {
+                sctx.clearRect(0, 0, MW, MH);
+                resetBox();
+                for (var q = 0; q < trailPts.length; q++) {
+                  var age = (now - trailPts[q].t) / trailLength;
+                  var tailR =
+                    (baseR + speedBonus) * 0.9 * Math.pow(1 - age, 0.8) * presenceTail(presence);
+                  softGlow(trailPts[q].x / maskDiv, trailPts[q].y / maskDiv, tailR / maskDiv);
+                }
+                if (showing)
+                  for (var j = 0; j < blobCount; j++) {
+                    var radius = (baseR + speedBonus) * (1 - j * 0.06) * presence;
+                    softGlow(blobs[j].x / maskDiv, blobs[j].y / maskDiv, radius / maskDiv);
+                  }
+                if (rippling && !calm)
+                  softGlow(
+                    ripple.x / maskDiv,
+                    ripple.y / maskDiv,
+                    (baseR * 2.6 * (1 - rt)) / maskDiv,
+                  ); // splash blob
+                sharpen();
+                maskActive = true;
+              }
+
+              // ---- Paint ----
+              ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+              ctx.globalAlpha = 1;
+              ctx.globalCompositeOperation = "source-over";
+              if (rippling && calm) {
+                // reduced motion / high contrast: a simple crossfade
+                drawScene(ctx, artNow, reactProx, now);
+                ctx.globalAlpha = rt;
+                drawScene(ctx, ripple.to, 0, now);
+                ctx.globalAlpha = 1;
+              } else if (rippling) {
+                drawScene(ctx, artNow, reactProx, now);
+                ctx.save();
+                wobblyPath(ctx, ripple.x, ripple.y, ripple.max * ease(rt), now);
+                ctx.clip();
+                drawScene(ctx, ripple.to, 0, now);
+                ctx.restore();
+              } else drawScene(ctx, artNow, reactProx, now);
+              drawGlows(ctx, now);
+              if (FX.handoff && scrollP > 0) {
+                ctx.globalAlpha = 0.7 * ease(scrollP);
+                ctx.drawImage(pick(portrait), cov.x, cov.y, cov.w, cov.h);
+                ctx.globalAlpha = 1;
+              }
+              if (maskActive) {
+                // Only the part of the screen where the liquid is gets redrawn.
+                var rx0 = clamp(Math.floor(box.x0 * maskDiv) - 2, 0, W),
+                  ry0 = clamp(Math.floor(box.y0 * maskDiv) - 2, 0, H);
+                var rx1 = clamp(Math.ceil(box.x1 * maskDiv) + 2, 0, W),
+                  ry1 = clamp(Math.ceil(box.y1 * maskDiv) + 2, 0, H);
+                if (rx1 > rx0 && ry1 > ry0) {
+                  var lx = Math.floor(rx0 * layerScale),
+                    ly = Math.floor(ry0 * layerScale);
+                  var lw = Math.min(layer.width - lx, Math.ceil((rx1 - rx0) * layerScale) + 1),
+                    lh = Math.min(layer.height - ly, Math.ceil((ry1 - ry0) * layerScale) + 1);
+                  lctx.setTransform(1, 0, 0, 1, 0, 0);
+                  lctx.globalCompositeOperation = "source-over";
+                  lctx.clearRect(lx, ly, lw, lh);
+                  lctx.save();
+                  lctx.beginPath();
+                  lctx.rect(lx, ly, lw, lh);
+                  lctx.clip();
+                  lctx.setTransform(layerScale, 0, 0, layerScale, 0, 0);
+                  lctx.fillStyle = theme.bg;
+                  lctx.fillRect(0, 0, W, H);
+                  drawText(lctx, 0, now);
+                  lctx.drawImage(pick(portrait), cov.x, cov.y, cov.w, cov.h);
+                  lctx.setTransform(1, 0, 0, 1, 0, 0);
+                  lctx.globalCompositeOperation = "destination-in"; // keep only what is inside the blob
+                  lctx.imageSmoothingEnabled = true;
+                  lctx.imageSmoothingQuality = "high";
+                  lctx.drawImage(mask, 0, 0, layer.width, layer.height);
+                  lctx.globalCompositeOperation = "source-over";
+                  lctx.restore();
+                  ctx.drawImage(
+                    layer,
+                    lx,
+                    ly,
+                    lw,
+                    lh,
+                    lx / layerScale,
+                    ly / layerScale,
+                    lw / layerScale,
+                    lh / layerScale,
+                  );
+                }
+              }
+              if (rippling && !calm) {
+                // fading ring at the liquid edge
+                ctx.save();
+                ctx.strokeStyle = rgba(theme.accent, 0.85 * (1 - rt));
+                ctx.lineWidth = Math.max(2, unit * 0.006) * (1 - rt * 0.5);
+                wobblyPath(ctx, ripple.x, ripple.y, ripple.max * ease(rt), now);
+                ctx.stroke();
+                ctx.restore();
+              }
+              updateHud();
+            }
+            requestAnimationFrame(frame);
+          }
+        }
+
+        // Wait until the page is parsed so window.__ASSETS (preview only) exists.
+        if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
+        else start();
       })();
     </script>
   </body>
