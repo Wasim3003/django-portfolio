@@ -4,7 +4,6 @@ Routes
   /            the page (index.html)
   /resume.pdf  your resume (download)
   /theme.mp3   the music for the Music button
-  /assets/...  the WebP pictures used by the liquid hero
   /contact/    contact form: emails you the message
   /ask/        JARVIS chat: answers questions about you
   /github/     live GitHub numbers for the feed
@@ -44,8 +43,7 @@ settings.configure(
 
 from django.core.mail import send_mail
 from django.http import FileResponse, Http404, HttpResponse, JsonResponse
-from django.urls import path, re_path
-from django.views.static import serve
+from django.urls import path
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
 
@@ -303,7 +301,6 @@ urlpatterns = [
     path("resume.pdf", resume),
     path("static/assets/resume.pdf", resume),  # old address, kept so older pages still work
     path("theme.mp3", theme),
-    re_path(r"^assets/(?P<path>.*)$", serve, {"document_root": str(BASE / "assets")}),
     path("ask/", ask),
     path("github/", github),
     path("health/", health),
